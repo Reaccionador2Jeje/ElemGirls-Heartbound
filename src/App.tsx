@@ -1,17 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
-
-type Character = {
-  id: string;
-  name: string;
-  group: string;
-  species: string;
-  emoji: string;
-  color: string;
-  personality: string;
-  description: string;
-  image: string;
-  chapter: number;
-};
+import ChatPanel from "./ChatPanel";
+import type { Character } from "./types";
 
 type Bonds = Record<string, number>;
 type StoryChoice = { label: string; response: string; points: number };
@@ -166,6 +155,7 @@ function App() {
                 <div className="choices"><span className="choice-label">¿QUÉ TE GUSTARÍA HACER?</span>{story?.choices.map((choice) => <button className="choice-button" key={choice.label} onClick={() => chooseStory(choice)}><span>{choice.label}</span><b>↗</b></button>)}</div>
               )}
             </section>
+            <ChatPanel character={selected} />
           </section>
         ) : (
           <>
