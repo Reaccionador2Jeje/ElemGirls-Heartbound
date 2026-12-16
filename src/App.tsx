@@ -155,7 +155,7 @@ function App() {
                 <div className="choices"><span className="choice-label">¿QUÉ TE GUSTARÍA HACER?</span>{story?.choices.map((choice) => <button className="choice-button" key={choice.label} onClick={() => chooseStory(choice)}><span>{choice.label}</span><b>↗</b></button>)}</div>
               )}
             </section>
-            <ChatPanel character={selected} />
+            <ChatPanel key={selected.id} character={selected} />
           </section>
         ) : (
           <>
