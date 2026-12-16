@@ -143,7 +143,7 @@ function App() {
         <div className="sidebar-bottom">
           <div className="mini-stat"><span className="mini-icon">✧</span><div><strong>{metCount} / {characters.length || "—"}</strong><small>personajes conocidos</small></div></div>
           <div className="sidebar-note">Un espacio para descubrir historias, compartir ideas y construir amistades.</div>
-          <span className="version">HEARTBOUND 0.2.0 · PREVIEW</span>
+          <span className="version">HEARTBOUND 0.3.0 · PREVIEW</span>
         </div>
       </aside>
 
@@ -192,8 +192,8 @@ function App() {
             <section className="hero">
               <div className="hero-copy">
                 <div className="eyebrow"><span className="sparkle">✦</span> TU HISTORIA COMIENZA AQUÍ</div>
-                <h1>{activeTab === "discover" ? <>Conoce un mundo<br /><em>lleno de historias.</em></> : activeTab === "stories" ? <>Pequeñas aventuras,<br /><em>grandes recuerdos.</em></> : <>Cada amistad tiene<br /><em>su propia historia.</em></>}</h1>
-                <p>{activeTab === "discover" ? "Descubre a las ElemGirls, conoce sus mundos y encuentra nuevas historias para explorar." : activeTab === "stories" ? "Elige un personaje del catálogo para continuar una aventura en Lumina." : "Aquí aparecen los personajes con quienes ya compartiste alguna aventura."}</p>
+                <h1>{activeTab === "discover" ? <>Conoce un mundo<br /><em>lleno de historias.</em></> : activeTab === "stories" ? <>Pequeñas aventuras,<br /><em>grandes recuerdos.</em></> : activeTab === "collection" ? <>Cada amistad tiene<br /><em>su propia historia.</em></> : activeTab === "journal" ? <>Tus recuerdos,<br /><em>siempre contigo.</em></> : <>Lumina está viva,<br /><em>¡ven a explorar!</em></>}</h1>
+                <p>{activeTab === "discover" ? "Descubre a las ElemGirls, conoce sus mundos y encuentra nuevas historias para explorar." : activeTab === "stories" ? "Elige un personaje del catálogo para continuar una aventura en Lumina." : activeTab === "collection" ? "Aquí aparecen los personajes con quienes ya compartiste alguna aventura." : activeTab === "journal" ? "Un registro de decisiones, descubrimientos y momentos que has vivido en Lumina." : "Participa en celebraciones, retos creativos y actividades narrativas del universo ElemGirls."}</p>
                 <div className="hero-actions"><button className="primary-button" onClick={() => { setActiveTab("discover"); document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" }); }}>Explorar personajes <span>↗</span></button><span className="hero-caption">250 PERSONAJES · UN UNIVERSO</span></div>
               </div>
               <div className="hero-visual">
