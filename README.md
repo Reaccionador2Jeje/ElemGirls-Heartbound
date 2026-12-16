@@ -33,3 +33,12 @@ Heartbound is a story and friendship experience. It is not an adult-content serv
 ## Data source
 
 The character catalogue and artwork belong to the separate [ElemGirls repository](https://github.com/Reaccionador2Jeje/ElemGirls). Heartbound reads a snapshot of `src/catalog.json` stored in `public/data/elemgirls.json`.
+
+
+## Heartbound 0.2.0
+
+- Conversaciones narrativas locales con los personajes.
+- Respuestas contextuales según temas frecuentes y personalidad del personaje.
+- Historial independiente por personaje, guardado en el almacenamiento local del navegador.
+- Controles para borrar el historial de una conversación.
+- El motor funciona sin API externa ni servidor permanente; no es un modelo de IA generativa.
