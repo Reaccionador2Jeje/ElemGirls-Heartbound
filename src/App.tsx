@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 
 type Character = {
   id: string;
@@ -138,7 +138,7 @@ function App() {
           <section className="profile-view">
             <button className="back-link" onClick={() => { setSelected(null); setStoryMessage(""); }}>← Volver al catálogo</button>
             <div className="profile-grid">
-              <div className="profile-art" style={{ "--character-color": selected.color } as React.CSSProperties}>
+              <div className="profile-art" style={{ "--character-color": selected.color } as CSSProperties}>
                 <div className="art-glow"></div>
                 <img src={imageUrl(selected.id)} alt={selected.name} onError={(event) => { event.currentTarget.style.display = "none"; }} />
                 <span className="art-emoji">{selected.emoji}</span>
@@ -199,7 +199,7 @@ function App() {
               {loading ? <div className="empty-state">Preparando el universo de Lumina…</div> : (
                 <div className="character-grid">
                   {filtered.filter((character) => activeTab !== "collection" || (bonds[character.id] || 0) > 0).slice(0, 60).map((character) => (
-                    <button className="character-card" key={character.id} onClick={() => openCharacter(character)} style={{ "--character-color": character.color } as React.CSSProperties}>
+                    <button className="character-card" key={character.id} onClick={() => openCharacter(character)} style={{ "--character-color": character.color } as CSSProperties}>
                       <div className="character-art"><div className="character-halo"></div><img src={imageUrl(character.id)} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; }} /><span className="character-fallback">{character.emoji}</span><span className="character-code">{character.id}</span></div>
                       <div className="character-meta"><span>{character.group}</span><h3>{character.name}</h3><p>{character.personality}</p><div className="card-bottom"><span>{bondLevel(bonds[character.id] || 0)}</span><b>↗</b></div></div>
                     </button>
