@@ -42,3 +42,13 @@ The character catalogue and artwork belong to the separate [ElemGirls repository
 - Historial independiente por personaje, guardado en el almacenamiento local del navegador.
 - Controles para borrar el historial de una conversación.
 - El motor funciona sin API externa ni servidor permanente; no es un modelo de IA generativa.
+
+
+## Heartbound 0.3.0
+
+- Historias con dos etapas de decisiones y desenlaces narrativos.
+- Las elecciones de historia se registran en el diario de aventuras.
+- Diario local con hasta 200 recuerdos y opción para borrarlo.
+- Tres eventos narrativos de Lumina con recuerdos guardados en el diario.
+- Nuevas secciones de navegación: Diario y Eventos.
+- Todo el progreso sigue almacenado en el navegador del dispositivo.
