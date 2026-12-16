@@ -4,8 +4,15 @@ import type { Character } from "./types";
 
 type Bonds = Record<string, number>;
 type StoryChoice = { label: string; response: string; points: number };
+type JournalEntry = { id: string; characterId: string; characterName: string; title: string; text: string; createdAt: number };
+type Tab = "discover" | "stories" | "collection" | "journal" | "events";
 
 const catalogUrl = "/data/elemgirls.json";
+const events = [
+  { id: "lumina-fair", title: "Festival de las Luces", tag: "CELEBRACIÓN", description: "Las calles de Lumina se llenan de faroles, música y pequeños acertijos. Cada ElemGirl puede aportar una creación.", reward: "Recuerdo: Farol de Lumina" },
+  { id: "library-week", title: "Semana de la Biblioteca", tag: "DESCUBRIMIENTO", description: "Un mapa antiguo apareció entre los libros. Reúne pistas, comparte teorías y descubre una sala escondida.", reward: "Recuerdo: Marcapáginas estelar" },
+  { id: "creative-lab", title: "Laboratorio de Ideas", tag: "CREATIVIDAD", description: "La comunidad está invitada a imaginar un invento, un juego o una obra artística para el mundo de Lumina.", reward: "Recuerdo: Insignia de creatividad" }
+];
 const imageUrl = (id: string) =>
   `https://raw.githubusercontent.com/Reaccionador2Jeje/ElemGirls/main/src/characters/${id}.svg`;
 
@@ -60,7 +67,9 @@ function App() {
     catch { return {}; }
   });
   const [storyMessage, setStoryMessage] = useState("");
-  const [activeTab, setActiveTab] = useState<"discover" | "stories" | "collection">("discover");
+  const [storyStep, setStoryStep] = useState(0);
+  const [activeTab, setActiveTab] = useState<Tab>("discover");
+  const [journal, setJournal] = useState<JournalEntry[]>(() => { try { return JSON.parse(localStorage.getItem("heartbound:journal") || "[]") as JournalEntry[]; } catch { return []; } });
 
   useEffect(() => {
     fetch(catalogUrl)
@@ -76,6 +85,9 @@ function App() {
   useEffect(() => {
     localStorage.setItem("heartbound:bonds", JSON.stringify(bonds));
   }, [bonds]);
+  useEffect(() => {
+    localStorage.setItem("heartbound:journal", JSON.stringify(journal.slice(0, 200)));
+  }, [journal]);
 
   const groups = useMemo(() => ["Todos", ...Array.from(new Set(characters.map((item) => item.group))).sort()], [characters]);
   const filtered = useMemo(() => characters.filter((character) => {
@@ -88,15 +100,31 @@ function App() {
   const story = selected ? (stories[selected.id] || fallbackStory(selected)) : null;
   const bondLevel = (points: number) => points >= 12 ? "Gran amistad" : points >= 6 ? "Amistad cercana" : points > 0 ? "Conocidos" : "Por conocer";
 
+  const followUpChoices = (character: Character): StoryChoice[] => [
+    { label: "Seguir la pista misteriosa", response: character.name + " sigue las pequeñas señales y descubre un rincón secreto de Lumina. ¡La aventura termina con un nuevo recuerdo!", points: 3 },
+    { label: "Invitar a más personajes", response: character.name + " reúne a más ElemGirls. Cada una aporta una idea y juntas resuelven el misterio.", points: 2 },
+    { label: "Registrar el hallazgo", response: character.name + " dibuja un mapa y escribe lo aprendido. ¡Así otras personas podrán continuar la exploración!", points: 1 }
+  ];
+  const activeChoices = selected && storyStep > 0 ? followUpChoices(selected) : story?.choices || [];
   function chooseStory(choice: StoryChoice) {
     if (!selected) return;
     setBonds((current) => ({ ...current, [selected.id]: Math.min(30, (current[selected.id] || 0) + choice.points) }));
+    setJournal((current) => [{ id: crypto.randomUUID(), characterId: selected.id, characterName: selected.name, title: storyStep === 0 ? story?.title || "Aventura en Lumina" : "Un nuevo descubrimiento", text: choice.response, createdAt: Date.now() }, ...current].slice(0, 200));
     setStoryMessage(choice.response);
+  }
+  function continueStory() {
+    if (storyStep === 0) { setStoryStep(1); setStoryMessage(""); }
+    else { setStoryStep(0); setStoryMessage(""); }
+  }
+  function joinEvent(event: (typeof events)[number]) {
+    setJournal((current) => [{ id: crypto.randomUUID(), characterId: "LUMINA", characterName: "Lumina", title: event.title, text: event.description + " " + event.reward, createdAt: Date.now() }, ...current].slice(0, 200));
+    setStoryMessage("¡Te has unido a " + event.title + "! El recuerdo quedó guardado en tu diario.");
   }
 
   function openCharacter(character: Character) {
     setSelected(character);
     setStoryMessage("");
+    setStoryStep(0);
   }
 
   return (
@@ -110,6 +138,8 @@ function App() {
         <button className={activeTab === "discover" ? "nav-item active" : "nav-item"} onClick={() => { setActiveTab("discover"); setSelected(null); }}>✦ <span>Descubrir</span></button>
         <button className={activeTab === "stories" ? "nav-item active" : "nav-item"} onClick={() => { setActiveTab("stories"); setSelected(null); }}>▤ <span>Historias</span></button>
         <button className={activeTab === "collection" ? "nav-item active" : "nav-item"} onClick={() => { setActiveTab("collection"); setSelected(null); }}>♡ <span>Mis vínculos</span></button>
+        <button className={activeTab === "journal" ? "nav-item active" : "nav-item"} onClick={() => { setActiveTab("journal"); setSelected(null); }}>▧ <span>Diario</span></button>
+        <button className={activeTab === "events" ? "nav-item active" : "nav-item"} onClick={() => { setActiveTab("events"); setSelected(null); }}>✧ <span>Eventos</span></button>
         <div className="sidebar-bottom">
           <div className="mini-stat"><span className="mini-icon">✧</span><div><strong>{metCount} / {characters.length || "—"}</strong><small>personajes conocidos</small></div></div>
           <div className="sidebar-note">Un espacio para descubrir historias, compartir ideas y construir amistades.</div>
@@ -119,7 +149,7 @@ function App() {
 
       <main className="main-content">
         <header className="topbar">
-          <div className="breadcrumb">ELEM GIRLS <span>/</span> <b>{activeTab === "discover" ? "DESCUBRIR" : activeTab === "stories" ? "HISTORIAS" : "MIS VÍNCULOS"}</b></div>
+          <div className="breadcrumb">ELEM GIRLS <span>/</span> <b>{activeTab === "discover" ? "DESCUBRIR" : activeTab === "stories" ? "HISTORIAS" : activeTab === "collection" ? "MIS VÍNCULOS" : activeTab === "journal" ? "DIARIO" : "EVENTOS"}</b></div>
           <div className="top-actions"><span className="status-dot"></span> Tu progreso se guarda en este dispositivo</div>
         </header>
 
@@ -150,9 +180,9 @@ function App() {
               <div className="story-heading"><div><span className="eyebrow">MODO HISTORIA · CAPÍTULO {selected.chapter}</span><h2>{story?.title}</h2></div><span className="story-symbol">✧</span></div>
               <p className="story-intro">{story?.intro}</p>
               {storyMessage ? (
-                <div className="story-response"><span>✦</span><p>{storyMessage}</p><button onClick={() => setStoryMessage("")}>Continuar historia →</button></div>
+                <div className="story-response"><span>✦</span><p>{storyMessage}</p><button onClick={continueStory}>{storyStep === 0 ? "Descubrir qué ocurre después →" : "Volver a comenzar ↻"}</button></div>
               ) : (
-                <div className="choices"><span className="choice-label">¿QUÉ TE GUSTARÍA HACER?</span>{story?.choices.map((choice) => <button className="choice-button" key={choice.label} onClick={() => chooseStory(choice)}><span>{choice.label}</span><b>↗</b></button>)}</div>
+                <div className="choices"><span className="choice-label">{storyStep === 0 ? "PRIMERA DECISIÓN" : "SEGUNDA DECISIÓN · EL DESENLACE"}</span>{activeChoices.map((choice) => <button className="choice-button" key={choice.label} onClick={() => chooseStory(choice)}><span>{choice.label}</span><b>↗</b></button>)}</div>
               )}
             </section>
             <ChatPanel key={selected.id} character={selected} />
@@ -180,6 +210,19 @@ function App() {
               <div className="stat-card"><span>✦</span><div><strong>{totalPoints}</strong><small>Puntos de amistad</small></div></div>
             </section>
 
+            {activeTab === "journal" ? (
+              <section className="catalog-section journal-section">
+                <div className="section-heading"><div><div className="eyebrow">TUS RECUERDOS DE LUMINA</div><h2>Diario de aventuras</h2><p>Las decisiones y eventos que has vivido quedan guardados aquí.</p></div><span className="section-count">{journal.length} RECUERDOS</span></div>
+                {journal.length === 0 ? <div className="empty-state">Tu diario está esperando su primera aventura. Explora una ElemGirl o participa en un evento.</div> : <div className="journal-list">{journal.map((entry) => <article className="journal-entry" key={entry.id}><div className="journal-entry-mark">✧</div><div><span className="eyebrow">{entry.characterName} · {new Date(entry.createdAt).toLocaleString()}</span><h3>{entry.title}</h3><p>{entry.text}</p></div></article>)}</div>}
+                <button className="chat-clear" onClick={() => setJournal([])} disabled={!journal.length}>Borrar diario</button>
+              </section>
+            ) : activeTab === "events" ? (
+              <section className="catalog-section events-section">
+                <div className="section-heading"><div><div className="eyebrow">ACTIVIDADES DE LA COMUNIDAD</div><h2>Eventos de Lumina</h2><p>Participa en actividades narrativas y guarda tus recuerdos en el diario.</p></div><span className="section-count">{events.length} EVENTOS</span></div>
+                {storyMessage && <div className="event-confirmation">✦ {storyMessage}</div>}
+                <div className="event-grid">{events.map((event) => <article className="event-card" key={event.id}><span className="eyebrow">{event.tag}</span><h3>{event.title}</h3><p>{event.description}</p><div className="event-reward">✧ {event.reward}</div><button className="primary-button" onClick={() => joinEvent(event)}>Participar <span>↗</span></button></article>)}</div>
+              </section>
+            ) : (
             <section className="catalog-section" id="catalog">
               <div className="section-heading"><div><div className="eyebrow">EL UNIVERSO TE ESPERA</div><h2>{activeTab === "collection" ? "Tus amistades" : "Descubre las ElemGirls"}</h2><p>{activeTab === "collection" ? "Personajes con quienes ya compartiste una historia." : "Cada personaje tiene su propio mundo, personalidad y aventura."}</p></div><span className="section-count">{filtered.length} RESULTADOS</span></div>
               <div className="filters">
@@ -200,6 +243,7 @@ function App() {
               {!loading && filtered.length > 60 && <p className="catalog-hint">Mostrando 60 de {filtered.length}. Usa el buscador o el filtro para encontrar otros personajes.</p>}
               {activeTab === "collection" && metCount === 0 && <div className="empty-state">Todavía no tienes vínculos. Descubre un personaje y comienza tu primera aventura.</div>}
             </section>
+            )}
           </>
         )}
         <footer className="footer"><span>♡ HEARTBOUND</span><span>Un proyecto independiente del universo ElemGirls.</span><span>Hecho para historias y amistades.</span></footer>
