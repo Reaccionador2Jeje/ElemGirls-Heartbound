@@ -51,3 +51,21 @@ button{cursor:pointer}
 .chat-compose{display:flex;gap:9px;margin-top:11px}.chat-compose input{flex:1;min-width:0;background:#191523;border:1px solid var(--line);border-radius:8px;padding:12px;color:#f5eff8;font-size:11px;outline:none}.chat-compose input:focus{border-color:#dba5ce88}.chat-compose button{border:0;border-radius:8px;padding:0 17px;background:linear-gradient(110deg,#efb3d2,#bca9f2);color:#24182c;font-size:10px;font-weight:700}.chat-compose button:disabled{opacity:.45;cursor:not-allowed}
 .chat-footnote{margin-top:9px;color:#71677c;font-size:8px;letter-spacing:.04em}
 @media(max-width:760px){.chat-panel{padding:17px}.chat-heading h2{font-size:21px}.chat-transcript{height:230px}.chat-message{max-width:95%}.chat-compose button{padding:0 12px}}
+
+
+/* Heartbound 0.3.0: journal and event spaces */
+.journal-list{display:grid;gap:12px;margin:20px 0}
+.journal-entry{display:flex;gap:15px;padding:18px;background:#211b2d;border:1px solid var(--line);border-radius:11px}
+.journal-entry-mark{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:50%;background:#3a2c48;color:#edc4e1;font-size:17px}
+.journal-entry h3,.event-card h3{margin:6px 0 7px;color:#f0e6f2;font-family:'Playfair Display',serif;font-size:20px;font-weight:600}
+.journal-entry p,.event-card p{margin:0;color:#a99eb0;font-size:11px;line-height:1.8}
+.journal-entry .eyebrow{font-size:8px}
+.event-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-top:22px}
+.event-card{display:flex;flex-direction:column;align-items:flex-start;min-height:235px;padding:20px;background:linear-gradient(145deg,#292137,#201a2b);border:1px solid var(--line);border-radius:12px}
+.event-card .eyebrow{color:#d5a9cb;font-size:9px;letter-spacing:.12em}
+.event-card p{flex:1}
+.event-reward{margin:17px 0;color:#d8b8d3;font-size:10px}
+.event-card .primary-button{margin-top:3px}
+.event-confirmation{margin:15px 0;padding:13px 15px;background:#30263d;border:1px solid #6c5476;border-radius:9px;color:#ead9ef;font-size:11px;line-height:1.7}
+@media(max-width:900px){.event-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.event-grid{grid-template-columns:1fr}.journal-entry{padding:14px}.journal-entry h3{font-size:18px}}
