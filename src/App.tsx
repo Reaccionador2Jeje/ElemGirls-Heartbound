@@ -113,7 +113,7 @@ function App() {
         <div className="sidebar-bottom">
           <div className="mini-stat"><span className="mini-icon">✧</span><div><strong>{metCount} / {characters.length || "—"}</strong><small>personajes conocidos</small></div></div>
           <div className="sidebar-note">Un espacio para descubrir historias, compartir ideas y construir amistades.</div>
-          <span className="version">HEARTBOUND 0.1.0 · PREVIEW</span>
+          <span className="version">HEARTBOUND 0.2.0 · PREVIEW</span>
         </div>
       </aside>
 
